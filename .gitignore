@@ -25,7 +25,3 @@ Thumbs.db
 
 # LTI cryptographic keys
 .secrets/
-
-data/
-
-test/
