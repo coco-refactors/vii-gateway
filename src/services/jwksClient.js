@@ -41,8 +41,4 @@ async function getKeySet(platform, { forceRefresh = false } = {}) {
   return keySet;
 }
 
-function clearCache() {
-  cache.clear();
-}
-
-module.exports = { getKeySet, clearCache };
+module.exports = { getKeySet };

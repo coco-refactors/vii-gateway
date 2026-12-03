@@ -122,4 +122,4 @@ async function sendProgress(session, activityProgress) {
   });
 }
 
-module.exports = { sendAttemptScore, sendProgress, getScoreMaximum, scoresUrl };
+module.exports = { sendAttemptScore, sendProgress };

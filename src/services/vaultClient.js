@@ -3,13 +3,9 @@ const axios = require('axios');
 const config = require('../config');
 const { hashId, safeDetail } = require('../utils/redact');
 
-/** Raised when Vii cannot be reached or refuses the gateway; routes turn it into a clear message. */
-class ViiUnavailableError extends Error {}
-
 class VaultClient {
   constructor() {
-    this.baseUrl = config.vaultApiUrl;
-    this.client = axios.create({ baseURL: this.baseUrl, timeout: 8000 });
+    this.client = axios.create({ baseURL: config.vaultApiUrl, timeout: 8000 });
     this.catalog = null; // { experiences, fetchedAt }
   }
 
@@ -20,10 +16,11 @@ class VaultClient {
 
   /**
    * All active experiences from Vii (GET /gateway/experiences), cached in memory for
-   * VII_CATALOG_CACHE_SEC (default 60 s). Throws ViiUnavailableError if Vii cannot be reached.
+   * VII_CATALOG_CACHE_SEC (default 60 s). Throws if Vii cannot be reached; routes turn that into a
+   * clear "VAuLT unavailable" message.
    */
-  async getExperiences({ fresh = false } = {}) {
-    if (!fresh && this.catalog && Date.now() - this.catalog.fetchedAt < config.vii.catalogCacheMs) {
+  async getExperiences() {
+    if (this.catalog && Date.now() - this.catalog.fetchedAt < config.vii.catalogCacheMs) {
       return this.catalog.experiences.map((e) => ({ ...e }));
     }
     try {
@@ -35,7 +32,7 @@ class VaultClient {
       return experiences.map((e) => ({ ...e }));
     } catch (err) {
       console.warn(`[VaultClient] Could not load experiences from Vii: ${err.response ? `HTTP ${err.response.status}` : safeDetail(err.message)}`);
-      throw new ViiUnavailableError('Vii is unavailable');
+      throw new Error('Vii is unavailable');
     }
   }
 
@@ -111,6 +108,4 @@ class VaultClient {
   }
 }
 
-const vaultClient = new VaultClient();
-vaultClient.ViiUnavailableError = ViiUnavailableError;
-module.exports = vaultClient;
+module.exports = new VaultClient();

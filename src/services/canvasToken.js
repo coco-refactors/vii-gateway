@@ -6,8 +6,6 @@ const keyStore = require('./keyStore');
 const SCOPES = {
   score: 'https://purl.imsglobal.org/spec/lti-ags/scope/score',
   lineItemRead: 'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
-  lineItem: 'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
-  resultRead: 'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
   nrps: 'https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly',
 };
 
@@ -69,4 +67,4 @@ async function withToken(platform, scopes, call) {
   }
 }
 
-module.exports = { SCOPES, getAccessToken, withToken };
+module.exports = { SCOPES, withToken };

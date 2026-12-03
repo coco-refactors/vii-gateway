@@ -60,4 +60,4 @@ async function fetchRoster(session) {
   }
 }
 
-module.exports = { fetchRoster, nextLink };
+module.exports = { fetchRoster };

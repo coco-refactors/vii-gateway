@@ -138,12 +138,7 @@ const loginInitiation = asyncHandler(async (req, res) => {
     });
   }
 
-  const { state, nonce } = ltiState.createLoginTransaction({
-    platform,
-    targetLinkUri: String(targetLinkUri),
-    loginHint: String(loginHint),
-    ltiMessageHint: ltiMessageHint ? String(ltiMessageHint) : null,
-  });
+  const { state, nonce } = ltiState.createLoginTransaction({ platform });
 
   const authUrl = new URL(platform.authLoginUrl);
   authUrl.searchParams.set('scope', 'openid');
@@ -256,22 +251,20 @@ function renderMessage(title, message) {
 </body></html>`;
 }
 
-/** Vii experience list, or a clear "VAuLT unavailable" page if Vii cannot be reached. */
-async function experiencesOrFail() {
+/** Run a Vii catalog lookup; if Vii cannot be reached, show a clear "VAuLT unavailable" page instead. */
+async function fromVii(lookup) {
   try {
-    return await vaultClient.getExperiences();
+    return await lookup();
   } catch (err) {
     throw new LtiError('VII_UNAVAILABLE', 'VAuLT is not reachable right now. Please try again in a minute.', { status: 503 });
   }
 }
 
-async function experienceOrFail(questId) {
-  try {
-    return await vaultClient.findExperience(questId);
-  } catch (err) {
-    throw new LtiError('VII_UNAVAILABLE', 'VAuLT is not reachable right now. Please try again in a minute.', { status: 503 });
-  }
-}
+/** Every active Vii experience. */
+const experiencesOrFail = () => fromVii(() => vaultClient.getExperiences());
+
+/** One Vii experience, or null if it was deleted or deactivated. */
+const experienceOrFail = (questId) => fromVii(() => vaultClient.findExperience(questId));
 
 /**
  * Primary Canvas LTI 1.3 launch endpoint. Canvas POSTs { id_token, state } here after the OIDC login.

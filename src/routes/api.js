@@ -39,14 +39,8 @@ router.get(
     const sent = finished && Array.isArray(session.sentAttemptIds) && session.sentAttemptIds.includes(Number(latest.id));
 
     noStore(res).json({
-      available: true,
-      attempts: attemptState ? attemptState.attempts : 0,
       latest: latest || null,
-      finished,
-      sent,
       latestSentToCanvas: sent,
-      attemptText: finished ? `Attempt ${latest.number} finished.${sent ? ' Your result was sent to Canvas.' : ''} You can play again.` : '',
-      lastFinishedNumber: finished ? Number(latest.number) || 0 : 0,
     });
   })
 );
@@ -72,8 +66,6 @@ router.post(
     noStore(res).json({
       launchRef: session.id,
       questId: session.questId,
-      role: session.role,
-      username: session.vaultUsername,
       vault,
     });
   })
@@ -97,12 +89,12 @@ function hookError(h) {
 const inFlight = new Set(); // Tracks attempts being submitted so overlapping requests do not send the same attempt twice.
 
 /**
- * Receives signed attempt events from Vii.
+ * Receives signed attempt events from Vii (Vii's GATEWAY_HOOK_URL = <GATEWAY_PUBLIC_URL>/api/hooks/vii/attempt).
  * Returns 503 for retryable failures and 4xx for permanent errors.
  * The gateway does not store scores when Canvas is unavailable.
  */
 router.post(
-  ['/hooks/vii/attempt', '/hooks/vii', '/hooks/attempts'],
+  '/hooks/vii/attempt',
   asyncHandler(async (req, res) => {
     const check = verifyHook(req.rawBody, req.get('x-vii-timestamp'), req.get('x-vii-signature'));
     if (!check.ok) return res.status(check.status).json({ error: check.error });

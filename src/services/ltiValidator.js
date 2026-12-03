@@ -251,11 +251,7 @@ function parseLaunch(payload, platform) {
 }
 
 module.exports = {
-  CLAIM,
   verifyIdToken,
   parseLaunch,
-  isStudentRole,
-  isInstructorRole,
   classifyRole,
-  extractIdentity,
 };
