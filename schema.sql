@@ -1,3 +1,11 @@
+-- ---------------------------------------------------------------------------
+-- FUTURE DESIGN - NOT USED YET.
+-- The gateway currently keeps all of this in one JSON file (DATA_DIR/gateway-store.json,
+-- see src/services/storage.js) and reads the Canvas registration from LTI_* env vars.
+-- These tables are the planned MariaDB layout for running more than one gateway instance:
+-- replace storage.js with a MariaDB-backed module exposing the same methods.
+-- ---------------------------------------------------------------------------
+
 -- 1. LMS platforms (one Canvas registration today, from env vars)
 CREATE TABLE IF NOT EXISTS `lti_platform` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
